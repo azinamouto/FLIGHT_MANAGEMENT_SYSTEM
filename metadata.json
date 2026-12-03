@@ -1,0 +1,6 @@
+{
+  "name": "AeroOps Flight Management System",
+  "description": "Full-stack airline and airport operations management system covering 15 relational tables for flights, passengers, bookings, tickets, baggage, check-in, boarding, crew, payments, and SQL reporting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

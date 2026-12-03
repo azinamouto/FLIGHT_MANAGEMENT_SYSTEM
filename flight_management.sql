@@ -2,7 +2,7 @@ USE flight_management_system;
 
 CREATE TABLE Airport (
     AirportID INT PRIMARY KEY,
-    AirportCode VARCHAR(10) NOT NULL,
+    AirportCode VARCHAR(10) NOT NULL,mag 
     AirportName VARCHAR(100) NOT NULL,
     City VARCHAR(60) NOT NULL
 );

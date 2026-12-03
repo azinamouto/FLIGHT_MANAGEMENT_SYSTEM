@@ -1,0 +1,222 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Airport {
+  airport_id       Int           @id @default(autoincrement()) @map("airport_id")
+  airport_code     String        @unique @map("airport_code") @db.VarChar(10)
+  airport_name     String        @map("airport_name") @db.VarChar(120)
+  city             String        @map("city") @db.VarChar(80)
+  country          String        @map("country") @db.VarChar(80)
+  terminals        Terminal[]
+  departingFlights FlightTable[] @relation("DepartureAirport")
+  arrivingFlights  FlightTable[] @relation("DestinationAirport")
+
+  @@map("Airport")
+}
+
+model Airline {
+  airline_id    Int           @id @default(autoincrement()) @map("airline_id")
+  airline_code  String        @unique @map("airline_code") @db.VarChar(10)
+  airline_name  String        @map("airline_name") @db.VarChar(120)
+  country       String        @map("country") @db.VarChar(80)
+  contact_email String        @map("contact_email") @db.VarChar(120)
+  aircraft      Aircraft[]
+  flights       FlightTable[]
+
+  @@map("Airline")
+}
+
+model Aircraft {
+  aircraft_id     Int           @id @default(autoincrement()) @map("aircraft_id")
+  airline_id      Int           @map("airline_id")
+  registration_no String        @unique @map("registration_no") @db.VarChar(30)
+  model           String        @map("model") @db.VarChar(80)
+  manufacturer    String        @map("manufacturer") @db.VarChar(80)
+  capacity        Int           @map("capacity")
+  aircraft_status String        @map("aircraft_status") @db.VarChar(30)
+  airline         Airline       @relation(fields: [airline_id], references: [airline_id], onUpdate: Cascade, onDelete: Restrict)
+  flights         FlightTable[]
+
+  @@map("Aircraft")
+}
+
+model Terminal {
+  terminal_id   Int     @id @default(autoincrement()) @map("terminal_id")
+  airport_id    Int     @map("airport_id")
+  terminal_name String  @map("terminal_name") @db.VarChar(50)
+  terminal_type String  @map("terminal_type") @db.VarChar(30)
+  airport       Airport @relation(fields: [airport_id], references: [airport_id], onUpdate: Cascade, onDelete: Restrict)
+  gates         Gate[]
+
+  @@map("Terminal")
+}
+
+model Gate {
+  gate_id         Int             @id @default(autoincrement()) @map("gate_id")
+  terminal_id     Int             @map("terminal_id")
+  gate_number     String          @map("gate_number") @db.VarChar(20)
+  gate_status     String          @map("gate_status") @db.VarChar(30)
+  terminal        Terminal        @relation(fields: [terminal_id], references: [terminal_id], onUpdate: Cascade, onDelete: Restrict)
+  flights         FlightTable[]
+  boardingRecords BoardingTable[]
+
+  @@map("Gate")
+}
+
+model FlightTable {
+  flight_id              Int              @id @default(autoincrement()) @map("flight_id")
+  flight_number          String           @unique @map("flight_number") @db.VarChar(20)
+  airline_id             Int              @map("airline_id")
+  aircraft_id            Int              @map("aircraft_id")
+  departure_airport_id   Int              @map("departure_airport_id")
+  destination_airport_id Int              @map("destination_airport_id")
+  gate_id                Int              @map("gate_id")
+  flight_date            String           @map("flight_date") @db.VarChar(20)
+  departure_time         String           @map("departure_time") @db.VarChar(20)
+  arrival_time           String           @map("arrival_time") @db.VarChar(20)
+  flight_status          String           @map("flight_status") @db.VarChar(30)
+  airline                Airline          @relation(fields: [airline_id], references: [airline_id], onUpdate: Cascade, onDelete: Restrict)
+  aircraft               Aircraft         @relation(fields: [aircraft_id], references: [aircraft_id], onUpdate: Cascade, onDelete: Restrict)
+  departureAirport       Airport          @relation("DepartureAirport", fields: [departure_airport_id], references: [airport_id], onUpdate: Cascade, onDelete: Restrict)
+  destinationAirport     Airport          @relation("DestinationAirport", fields: [destination_airport_id], references: [airport_id], onUpdate: Cascade, onDelete: Restrict)
+  gate                   Gate             @relation(fields: [gate_id], references: [gate_id], onUpdate: Cascade, onDelete: Restrict)
+  passengers             PassengerTable[]
+  bookings               Booking[]
+  baggage                Baggage[]
+  checkIns               CheckIn[]
+  boardings              BoardingTable[]
+  flightCrew             FlightCrew[]
+
+  @@map("FlightTable")
+}
+
+model PassengerTable {
+  passenger_id   Int             @id @default(autoincrement()) @map("passenger_id")
+  first_name     String          @map("first_name") @db.VarChar(60)
+  last_name      String          @map("last_name") @db.VarChar(60)
+  contact_number String          @map("contact_number") @db.VarChar(30)
+  email          String          @map("email") @db.VarChar(120)
+  passport_no    String          @map("passport_no") @db.VarChar(30)
+  flight_id      Int             @map("flight_id")
+  seat_number    String          @map("seat_number") @db.VarChar(15)
+  flight         FlightTable     @relation(fields: [flight_id], references: [flight_id], onUpdate: Cascade, onDelete: Restrict)
+  bookings       Booking[]
+  baggage        Baggage[]
+  checkIns       CheckIn[]
+  boardings      BoardingTable[]
+
+  @@map("PassengerTable")
+}
+
+model Booking {
+  booking_id        Int            @id @default(autoincrement()) @map("booking_id")
+  passenger_id      Int            @map("passenger_id")
+  flight_id         Int            @map("flight_id")
+  booking_reference String         @unique @map("booking_reference") @db.VarChar(20)
+  booking_date      String         @map("booking_date") @db.VarChar(20)
+  booking_status    String         @map("booking_status") @db.VarChar(30)
+  passenger         PassengerTable @relation(fields: [passenger_id], references: [passenger_id], onUpdate: Cascade, onDelete: Restrict)
+  flight            FlightTable    @relation(fields: [flight_id], references: [flight_id], onUpdate: Cascade, onDelete: Restrict)
+  tickets           Ticket[]
+  payments          Payment[]
+
+  @@map("Booking")
+}
+
+model Ticket {
+  ticket_id     Int     @id @default(autoincrement()) @map("ticket_id")
+  booking_id    Int     @map("booking_id")
+  ticket_number String  @unique @map("ticket_number") @db.VarChar(30)
+  ticket_class  String  @map("ticket_class") @db.VarChar(30)
+  fare_amount   Int     @map("fare_amount")
+  issued_date   String  @map("issued_date") @db.VarChar(20)
+  ticket_status String  @map("ticket_status") @db.VarChar(30)
+  booking       Booking @relation(fields: [booking_id], references: [booking_id], onUpdate: Cascade, onDelete: Restrict)
+
+  @@map("Ticket")
+}
+
+model Baggage {
+  baggage_id     Int            @id @default(autoincrement()) @map("baggage_id")
+  passenger_id   Int            @map("passenger_id")
+  flight_id      Int            @map("flight_id")
+  tag_number     String         @unique @map("tag_number") @db.VarChar(30)
+  weight_kg      Int            @map("weight_kg")
+  baggage_type   String         @map("baggage_type") @db.VarChar(30)
+  baggage_status String         @map("baggage_status") @db.VarChar(30)
+  passenger      PassengerTable @relation(fields: [passenger_id], references: [passenger_id], onUpdate: Cascade, onDelete: Restrict)
+  flight         FlightTable    @relation(fields: [flight_id], references: [flight_id], onUpdate: Cascade, onDelete: Restrict)
+
+  @@map("Baggage")
+}
+
+model CheckIn {
+  checkin_id     Int            @id @default(autoincrement()) @map("checkin_id")
+  passenger_id   Int            @map("passenger_id")
+  flight_id      Int            @map("flight_id")
+  checkin_time   String         @map("checkin_time") @db.VarChar(30)
+  checkin_method String         @map("checkin_method") @db.VarChar(30)
+  checkin_status String         @map("checkin_status") @db.VarChar(30)
+  passenger      PassengerTable @relation(fields: [passenger_id], references: [passenger_id], onUpdate: Cascade, onDelete: Restrict)
+  flight         FlightTable    @relation(fields: [flight_id], references: [flight_id], onUpdate: Cascade, onDelete: Restrict)
+
+  @@map("CheckIn")
+}
+
+model BoardingTable {
+  boarding_id     Int            @id @default(autoincrement()) @map("boarding_id")
+  passenger_id    Int            @map("passenger_id")
+  flight_id       Int            @map("flight_id")
+  gate_id         Int            @map("gate_id")
+  boarding_group  String         @map("boarding_group") @db.VarChar(20)
+  boarding_time   String         @map("boarding_time") @db.VarChar(30)
+  boarding_status String         @map("boarding_status") @db.VarChar(30)
+  passenger       PassengerTable @relation(fields: [passenger_id], references: [passenger_id], onUpdate: Cascade, onDelete: Restrict)
+  flight          FlightTable    @relation(fields: [flight_id], references: [flight_id], onUpdate: Cascade, onDelete: Restrict)
+  gate            Gate           @relation(fields: [gate_id], references: [gate_id], onUpdate: Cascade, onDelete: Restrict)
+
+  @@map("BoardingTable")
+}
+
+model Crew {
+  crew_id        Int          @id @default(autoincrement()) @map("crew_id")
+  first_name     String       @map("first_name") @db.VarChar(60)
+  last_name      String       @map("last_name") @db.VarChar(60)
+  crew_role      String       @map("crew_role") @db.VarChar(40)
+  license_number String       @unique @map("license_number") @db.VarChar(40)
+  contact_number String       @map("contact_number") @db.VarChar(30)
+  crew_status    String       @map("crew_status") @db.VarChar(30)
+  flightCrew     FlightCrew[]
+
+  @@map("Crew")
+}
+
+model FlightCrew {
+  flight_crew_id Int         @id @default(autoincrement()) @map("flight_crew_id")
+  flight_id      Int         @map("flight_id")
+  crew_id        Int         @map("crew_id")
+  assigned_role  String      @map("assigned_role") @db.VarChar(40)
+  shift_date     String      @map("shift_date") @db.VarChar(20)
+  flight         FlightTable @relation(fields: [flight_id], references: [flight_id], onUpdate: Cascade, onDelete: Restrict)
+  crew           Crew        @relation(fields: [crew_id], references: [crew_id], onUpdate: Cascade, onDelete: Restrict)
+
+  @@map("FlightCrew")
+}
+
+model Payment {
+  payment_id     Int     @id @default(autoincrement()) @map("payment_id")
+  booking_id     Int     @map("booking_id")
+  amount         Int     @map("amount")
+  payment_method String  @map("payment_method") @db.VarChar(40)
+  payment_date   String  @map("payment_date") @db.VarChar(20)
+  payment_status String  @map("payment_status") @db.VarChar(30)
+  booking        Booking @relation(fields: [booking_id], references: [booking_id], onUpdate: Cascade, onDelete: Restrict)
+
+  @@map("Payment")
+}
