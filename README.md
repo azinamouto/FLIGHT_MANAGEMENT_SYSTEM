@@ -3,7 +3,7 @@
 
 ![AeroOps — Flight Management System](./assets/r4-dash-light-collapsed.png)
 
-# AeroOps
+# Flight Management System
 ### Flight Management, Built Around the Database.
 
 A full-stack academic project demonstrating relational database
